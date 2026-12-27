@@ -178,8 +178,10 @@ cmd_verify() {
   fi
   check "old versions never expire" '"cleanoutDays":[[:space:]]*"0"'
   check "folder is not paused" '"paused":[[:space:]]*false'
-  # Syncthing's own view of the folder. This is the check that holds when Syncthing runs somewhere
-  # this shell cannot see (a container): a path that does not exist THERE puts the folder in error.
+  # Syncthing's own view of the folder. It catches a folder Syncthing has put in error (marker or
+  # path gone, disk full). It cannot catch a fresh folder created on the wrong side of a container
+  # mount: Syncthing creates a missing path itself, so that folder looks healthy. Only mounting the
+  # directory at the same absolute path on both sides prevents that (README.md).
   if printf '%s' "$st" | grep -Eq '"state":[[:space:]]*"error"'; then
     fail "Syncthing reports the folder in error: $(printf '%s' "$st" | json_string error)"
   else
@@ -246,7 +248,7 @@ print(json.dumps({"devices": [{"deviceID": i} for i in ids]}))')"
 # The lab cannot read a contributor's settings, but it can see their effect: a contributor that
 # ignores deletes keeps announcing files the lab has deleted, and Syncthing reports that here as
 # needDeletes > 0 for their device. A contributor applying deletes sits at 0. So after the lab has
-# deleted anything (a prune, or the canary in the wipe test), this is evidence, not trust.
+# deleted anything (a prune, or a test file added and then deleted), this is evidence, not trust.
 # Only for a contributor that is CONNECTED and whose folder is live on their side (remoteState
 # "valid"): an offline device, or one whose folder is paused or no longer shared, still shows
 # whatever it last announced, which says nothing about what it would do with a deletion today.
@@ -280,7 +282,7 @@ elif state != "valid":
 elif held > 0:
     verdict = "PROTECTED: holding %d item(s) the lab has deleted" % held
 else:
-    verdict = "NO PROOF: nothing deleted since they joined, or deletes are being applied. Run the wipe test."
+    verdict = "NO PROOF: nothing deleted since they joined, or deletes are being applied. Add a test file, let it sync, delete it here, then check again."
 print("  %-20s connected=%-3s in-sync=%3d%%  %s" % (dev.get("name") or os.environ["DEV_ID"][:7],
       "yes" if connected else "no", int(comp.get("completion", 0)), verdict))'
   done
