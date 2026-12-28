@@ -45,13 +45,18 @@ resolves it where it runs.
    ```bash
    sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
    ```
-2. Ask a lab admin for the lab's Syncthing device ID.
-3. Run it, with an **absolute** path:
+2. Run it with the lab's Syncthing device ID and an **absolute** path:
    ```bash
-   bash offsite-sync.sh contributor --lab-id <LAB-DEVICE-ID> --path /path/to/dedicated/dir
+   bash offsite-sync.sh contributor \
+     --lab-id NKGJ3R7-VPS2KIV-V4YJANN-7R44BWE-BZWBKZJ-FSZHCJL-CP7S57T-VOOFIQT \
+     --path /path/to/dedicated/dir
    ```
    It prints a `PASS` line for each protection, then your own device ID.
-4. Send that device ID to the lab admin. They share the folder with you, and it starts filling.
+3. Post that device ID in the FabLab Fort Smith Discord and ask to be added. A lab admin shares
+   the folder with you, and it starts filling.
+
+The lab's device ID is not a secret. Knowing it gives no access: nothing syncs until the lab adds
+your device.
 
 Do not accept the share from the Syncthing pop-up instead. That creates the folder without the
 protections.
@@ -61,7 +66,7 @@ protections.
 The script needs `bash` and the `syncthing` command on your PATH. Without them, do it in the web
 UI, in this order:
 
-1. Add the lab's device.
+1. Add the lab's device, `NKGJ3R7-VPS2KIV-V4YJANN-7R44BWE-BZWBKZJ-FSZHCJL-CP7S57T-VOOFIQT`.
 2. Add a folder with ID `fablab-offsite`, type **Receive Only**, shared with the lab's device.
    Under File Versioning choose **Simple**, Keep Versions `100000`, Clean Out After `0`.
 3. Actions > Advanced > Folders > the folder with ID `fablab-offsite` > tick **Ignore Delete**.
